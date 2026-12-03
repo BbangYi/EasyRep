@@ -1,0 +1,482 @@
+[
+  {
+    "minutes_after_prediction_start": 5,
+    "measurement_time_kst": "2026-11-26T00:35:00+09:00",
+    "measured_rh_percent": 52.130001068115234,
+    "old_mlp_rh_percent": 51.68842697143555,
+    "final_mlp_rh_percent": 52.27760314941406,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 10,
+    "measurement_time_kst": "2026-11-26T00:40:00+09:00",
+    "measured_rh_percent": 52.41999816894531,
+    "old_mlp_rh_percent": 51.30092239379883,
+    "final_mlp_rh_percent": 52.393558502197266,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 15,
+    "measurement_time_kst": "2026-11-26T00:45:00+09:00",
+    "measured_rh_percent": 52.38999938964844,
+    "old_mlp_rh_percent": 51.54103469848633,
+    "final_mlp_rh_percent": 52.55579376220703,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 20,
+    "measurement_time_kst": "2026-11-26T00:50:00+09:00",
+    "measured_rh_percent": 52.279998779296875,
+    "old_mlp_rh_percent": 51.430564880371094,
+    "final_mlp_rh_percent": 52.60763931274414,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 25,
+    "measurement_time_kst": "2026-11-26T00:55:00+09:00",
+    "measured_rh_percent": 52.40999984741211,
+    "old_mlp_rh_percent": 51.279083251953125,
+    "final_mlp_rh_percent": 52.645992279052734,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 30,
+    "measurement_time_kst": "2026-11-26T01:00:00+09:00",
+    "measured_rh_percent": 52.540000915527344,
+    "old_mlp_rh_percent": 51.24912643432617,
+    "final_mlp_rh_percent": 52.69087219238281,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 35,
+    "measurement_time_kst": "2026-11-26T01:05:00+09:00",
+    "measured_rh_percent": 52.630001068115234,
+    "old_mlp_rh_percent": 51.24821090698242,
+    "final_mlp_rh_percent": 52.77116394042969,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 40,
+    "measurement_time_kst": "2026-11-26T01:10:00+09:00",
+    "measured_rh_percent": 52.810001373291016,
+    "old_mlp_rh_percent": 51.2752799987793,
+    "final_mlp_rh_percent": 52.791343688964844,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 45,
+    "measurement_time_kst": "2026-11-26T01:15:00+09:00",
+    "measured_rh_percent": 52.86000061035156,
+    "old_mlp_rh_percent": 51.21110153198242,
+    "final_mlp_rh_percent": 52.73190689086914,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 50,
+    "measurement_time_kst": "2026-11-26T01:20:00+09:00",
+    "measured_rh_percent": 53.0,
+    "old_mlp_rh_percent": 51.30000686645508,
+    "final_mlp_rh_percent": 52.74088668823242,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 55,
+    "measurement_time_kst": "2026-11-26T01:25:00+09:00",
+    "measured_rh_percent": 52.9900016784668,
+    "old_mlp_rh_percent": 51.29287338256836,
+    "final_mlp_rh_percent": 52.75081253051758,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 60,
+    "measurement_time_kst": "2026-11-26T01:30:00+09:00",
+    "measured_rh_percent": 53.06999969482422,
+    "old_mlp_rh_percent": 51.528045654296875,
+    "final_mlp_rh_percent": 52.82963943481445,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 65,
+    "measurement_time_kst": "2026-11-26T01:35:00+09:00",
+    "measured_rh_percent": 53.11000061035156,
+    "old_mlp_rh_percent": 51.50321578979492,
+    "final_mlp_rh_percent": 52.85693359375,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 70,
+    "measurement_time_kst": "2026-11-26T01:40:00+09:00",
+    "measured_rh_percent": 53.189998626708984,
+    "old_mlp_rh_percent": 51.261199951171875,
+    "final_mlp_rh_percent": 52.9481086730957,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 75,
+    "measurement_time_kst": "2026-11-26T01:45:00+09:00",
+    "measured_rh_percent": 53.27000045776367,
+    "old_mlp_rh_percent": 51.41028594970703,
+    "final_mlp_rh_percent": 53.02376174926758,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 80,
+    "measurement_time_kst": "2026-11-26T01:50:00+09:00",
+    "measured_rh_percent": 53.38999938964844,
+    "old_mlp_rh_percent": 51.46898651123047,
+    "final_mlp_rh_percent": 53.040687561035156,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 85,
+    "measurement_time_kst": "2026-11-26T01:55:00+09:00",
+    "measured_rh_percent": 53.47999954223633,
+    "old_mlp_rh_percent": 51.838016510009766,
+    "final_mlp_rh_percent": 53.037174224853516,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 90,
+    "measurement_time_kst": "2026-11-26T02:00:00+09:00",
+    "measured_rh_percent": 53.959999084472656,
+    "old_mlp_rh_percent": 52.17963790893555,
+    "final_mlp_rh_percent": 53.080848693847656,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 95,
+    "measurement_time_kst": "2026-11-26T02:05:00+09:00",
+    "measured_rh_percent": 54.130001068115234,
+    "old_mlp_rh_percent": 52.21519470214844,
+    "final_mlp_rh_percent": 53.085487365722656,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 100,
+    "measurement_time_kst": "2026-11-26T02:10:00+09:00",
+    "measured_rh_percent": 54.04999923706055,
+    "old_mlp_rh_percent": 52.16884231567383,
+    "final_mlp_rh_percent": 53.02635192871094,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 105,
+    "measurement_time_kst": "2026-11-26T02:15:00+09:00",
+    "measured_rh_percent": 54.130001068115234,
+    "old_mlp_rh_percent": 52.5863151550293,
+    "final_mlp_rh_percent": 52.996612548828125,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 110,
+    "measurement_time_kst": "2026-11-26T02:20:00+09:00",
+    "measured_rh_percent": 54.16999816894531,
+    "old_mlp_rh_percent": 52.41839599609375,
+    "final_mlp_rh_percent": 53.00927734375,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 115,
+    "measurement_time_kst": "2026-11-26T02:25:00+09:00",
+    "measured_rh_percent": 54.04999923706055,
+    "old_mlp_rh_percent": 52.364707946777344,
+    "final_mlp_rh_percent": 53.06493377685547,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 120,
+    "measurement_time_kst": "2026-11-26T02:30:00+09:00",
+    "measured_rh_percent": 54.189998626708984,
+    "old_mlp_rh_percent": 52.24284744262695,
+    "final_mlp_rh_percent": 53.129722595214844,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 125,
+    "measurement_time_kst": "2026-11-26T02:35:00+09:00",
+    "measured_rh_percent": 54.15999984741211,
+    "old_mlp_rh_percent": 52.43235778808594,
+    "final_mlp_rh_percent": 53.19919204711914,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 130,
+    "measurement_time_kst": "2026-11-26T02:40:00+09:00",
+    "measured_rh_percent": 54.209999084472656,
+    "old_mlp_rh_percent": 52.403175354003906,
+    "final_mlp_rh_percent": 53.22872543334961,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 135,
+    "measurement_time_kst": "2026-11-26T02:45:00+09:00",
+    "measured_rh_percent": 54.29999923706055,
+    "old_mlp_rh_percent": 52.28825378417969,
+    "final_mlp_rh_percent": 53.242469787597656,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 140,
+    "measurement_time_kst": "2026-11-26T02:50:00+09:00",
+    "measured_rh_percent": 54.33000183105469,
+    "old_mlp_rh_percent": 52.0015869140625,
+    "final_mlp_rh_percent": 53.30796813964844,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 145,
+    "measurement_time_kst": "2026-11-26T02:55:00+09:00",
+    "measured_rh_percent": 54.040000915527344,
+    "old_mlp_rh_percent": 52.28940963745117,
+    "final_mlp_rh_percent": 53.343505859375,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 150,
+    "measurement_time_kst": "2026-11-26T03:00:00+09:00",
+    "measured_rh_percent": 53.79999923706055,
+    "old_mlp_rh_percent": 51.981624603271484,
+    "final_mlp_rh_percent": 53.30859375,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 155,
+    "measurement_time_kst": "2026-11-26T03:05:00+09:00",
+    "measured_rh_percent": 53.84000015258789,
+    "old_mlp_rh_percent": 52.28279113769531,
+    "final_mlp_rh_percent": 53.3546142578125,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 160,
+    "measurement_time_kst": "2026-11-26T03:10:00+09:00",
+    "measured_rh_percent": 53.630001068115234,
+    "old_mlp_rh_percent": 52.049598693847656,
+    "final_mlp_rh_percent": 53.343482971191406,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 165,
+    "measurement_time_kst": "2026-11-26T03:15:00+09:00",
+    "measured_rh_percent": 53.33000183105469,
+    "old_mlp_rh_percent": 51.997928619384766,
+    "final_mlp_rh_percent": 53.366050720214844,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 170,
+    "measurement_time_kst": "2026-11-26T03:20:00+09:00",
+    "measured_rh_percent": 53.13999938964844,
+    "old_mlp_rh_percent": 51.98479461669922,
+    "final_mlp_rh_percent": 53.34225845336914,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 175,
+    "measurement_time_kst": "2026-11-26T03:25:00+09:00",
+    "measured_rh_percent": 53.15999984741211,
+    "old_mlp_rh_percent": 51.97437286376953,
+    "final_mlp_rh_percent": 53.31167984008789,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 180,
+    "measurement_time_kst": "2026-11-26T03:30:00+09:00",
+    "measured_rh_percent": 53.59000015258789,
+    "old_mlp_rh_percent": 52.10056686401367,
+    "final_mlp_rh_percent": 53.32582092285156,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 185,
+    "measurement_time_kst": "2026-11-26T03:35:00+09:00",
+    "measured_rh_percent": 54.08000183105469,
+    "old_mlp_rh_percent": 51.91023254394531,
+    "final_mlp_rh_percent": 53.342620849609375,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 190,
+    "measurement_time_kst": "2026-11-26T03:40:00+09:00",
+    "measured_rh_percent": 54.380001068115234,
+    "old_mlp_rh_percent": 51.729644775390625,
+    "final_mlp_rh_percent": 53.34552764892578,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 195,
+    "measurement_time_kst": "2026-11-26T03:45:00+09:00",
+    "measured_rh_percent": 54.56999969482422,
+    "old_mlp_rh_percent": 51.951534271240234,
+    "final_mlp_rh_percent": 53.33450698852539,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 200,
+    "measurement_time_kst": "2026-11-26T03:50:00+09:00",
+    "measured_rh_percent": 54.59000015258789,
+    "old_mlp_rh_percent": 51.944087982177734,
+    "final_mlp_rh_percent": 53.35353088378906,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 205,
+    "measurement_time_kst": "2026-11-26T03:55:00+09:00",
+    "measured_rh_percent": 54.88999938964844,
+    "old_mlp_rh_percent": 52.075496673583984,
+    "final_mlp_rh_percent": 53.374305725097656,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 210,
+    "measurement_time_kst": "2026-11-26T04:00:00+09:00",
+    "measured_rh_percent": 55.13999938964844,
+    "old_mlp_rh_percent": 51.95803451538086,
+    "final_mlp_rh_percent": 53.341896057128906,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 215,
+    "measurement_time_kst": "2026-11-26T04:05:00+09:00",
+    "measured_rh_percent": 55.13999938964844,
+    "old_mlp_rh_percent": 51.94763946533203,
+    "final_mlp_rh_percent": 53.33491134643555,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 220,
+    "measurement_time_kst": "2026-11-26T04:10:00+09:00",
+    "measured_rh_percent": 55.099998474121094,
+    "old_mlp_rh_percent": 51.84825134277344,
+    "final_mlp_rh_percent": 53.42379379272461,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 225,
+    "measurement_time_kst": "2026-11-26T04:15:00+09:00",
+    "measured_rh_percent": 55.22999954223633,
+    "old_mlp_rh_percent": 51.50448989868164,
+    "final_mlp_rh_percent": 53.462310791015625,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 230,
+    "measurement_time_kst": "2026-11-26T04:20:00+09:00",
+    "measured_rh_percent": 55.18000030517578,
+    "old_mlp_rh_percent": 51.72893524169922,
+    "final_mlp_rh_percent": 53.422142028808594,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 235,
+    "measurement_time_kst": "2026-11-26T04:25:00+09:00",
+    "measured_rh_percent": 55.16999816894531,
+    "old_mlp_rh_percent": 51.671409606933594,
+    "final_mlp_rh_percent": 53.48910903930664,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 240,
+    "measurement_time_kst": "2026-11-26T04:30:00+09:00",
+    "measured_rh_percent": 55.15999984741211,
+    "old_mlp_rh_percent": 51.2867431640625,
+    "final_mlp_rh_percent": 53.58556365966797,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 245,
+    "measurement_time_kst": "2026-11-26T04:35:00+09:00",
+    "measured_rh_percent": 55.119998931884766,
+    "old_mlp_rh_percent": 51.595062255859375,
+    "final_mlp_rh_percent": 53.64188766479492,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 250,
+    "measurement_time_kst": "2026-11-26T04:40:00+09:00",
+    "measured_rh_percent": 54.93000030517578,
+    "old_mlp_rh_percent": 51.24242401123047,
+    "final_mlp_rh_percent": 53.76906204223633,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 255,
+    "measurement_time_kst": "2026-11-26T04:45:00+09:00",
+    "measured_rh_percent": 54.880001068115234,
+    "old_mlp_rh_percent": 51.332271575927734,
+    "final_mlp_rh_percent": 53.8515739440918,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 260,
+    "measurement_time_kst": "2026-11-26T04:50:00+09:00",
+    "measured_rh_percent": 55.04999923706055,
+    "old_mlp_rh_percent": 51.28266143798828,
+    "final_mlp_rh_percent": 53.850196838378906,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 265,
+    "measurement_time_kst": "2026-11-26T04:55:00+09:00",
+    "measured_rh_percent": 55.09000015258789,
+    "old_mlp_rh_percent": 51.456233978271484,
+    "final_mlp_rh_percent": 53.893341064453125,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 270,
+    "measurement_time_kst": "2026-11-26T05:00:00+09:00",
+    "measured_rh_percent": 55.060001373291016,
+    "old_mlp_rh_percent": 51.14313507080078,
+    "final_mlp_rh_percent": 53.85090255737305,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 275,
+    "measurement_time_kst": "2026-11-26T05:05:00+09:00",
+    "measured_rh_percent": 54.959999084472656,
+    "old_mlp_rh_percent": 50.841331481933594,
+    "final_mlp_rh_percent": 53.75994873046875,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 280,
+    "measurement_time_kst": "2026-11-26T05:10:00+09:00",
+    "measured_rh_percent": 54.86000061035156,
+    "old_mlp_rh_percent": 50.80919647216797,
+    "final_mlp_rh_percent": 53.68263244628906,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 285,
+    "measurement_time_kst": "2026-11-26T05:15:00+09:00",
+    "measured_rh_percent": 54.7599983215332,
+    "old_mlp_rh_percent": 50.81935119628906,
+    "final_mlp_rh_percent": 53.709068298339844,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 290,
+    "measurement_time_kst": "2026-11-26T05:20:00+09:00",
+    "measured_rh_percent": 54.959999084472656,
+    "old_mlp_rh_percent": 51.049076080322266,
+    "final_mlp_rh_percent": 53.756004333496094,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 295,
+    "measurement_time_kst": "2026-11-26T05:25:00+09:00",
+    "measured_rh_percent": 54.63999938964844,
+    "old_mlp_rh_percent": 50.62577819824219,
+    "final_mlp_rh_percent": 53.79471969604492,
+    "persistence_rh_percent": 52.0
+  },
+  {
+    "minutes_after_prediction_start": 300,
+    "measurement_time_kst": "2026-11-26T05:30:00+09:00",
+    "measured_rh_percent": 54.529998779296875,
+    "old_mlp_rh_percent": 51.03166580200195,
+    "final_mlp_rh_percent": 53.873165130615234,
+    "persistence_rh_percent": 52.0
+  }
+]

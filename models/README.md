@@ -1,24 +1,19 @@
-# 모델
+# EasyRep 모델 안내
 
-## 5시간 습도 예측 최종본
+웹의 **습도 예측**에 쓰는 파일은 [최종 Smooth L1 가중치](environment-mlp/2026-12-03-smooth-l1-final/final_mlp_smooth_l1_seed17.npz)입니다. 서버가 [추론 코드](environment-mlp/2026-12-03-smooth-l1-final/predict.py)를 불러와 실행합니다. [웹 배포 안내](../web/server/docs/humidity-forecast.md)에서 필요한 파일과 확인 방법을 볼 수 있습니다.
 
-- [Smooth L1 MLP (2026-12-03)](environment-mlp/2026-12-03-smooth-l1-final/): 최종 가중치, 추론 코드, 실행 예제와 비교 결과
-- [합성 데이터 60분 MLP (2026-10-01)](environment-mlp/2026-10-01/): 분무 계획을 입력받는 초기 연구 모델
-- [손 분무 보정 후보 (2026-11-30)](environment-mlp/2026-11-30-manual-mist-research/): 기존 MLP에 보정값을 더한 과거 실험
+| 용도 | 입력과 결과 | 실행 위치 |
+|---|---|---|
+| [5시간 습도 예측](environment-mlp/2026-12-03-smooth-l1-final/) | CAGE-002의 30분 실측에서 5분 간격의 습도 60개 예측 | Django 서버 |
+| [60분 분무 계획 비교](environment-mlp/2026-10-01/) | 환경 이력과 가상 분무 계획에 따른 온습도 및 표면 온도 변화 | [합성 환경 실험](../gateway/experiments/environment_sim/) |
+| [손 분무 보정 연구](environment-mlp/2026-11-30-manual-mist-research/) | 특정 손 분무 사례로 기존 예측에 더할 보정값 추정 | 과거 실험 자료, 웹에 미적용 |
+| [공간 온도 추정](thermal-air/) | 세 지점 온도로 공간 온도를 추정하고 별도 수식으로 냉난방 부하 계산 | [열전달 모델](../gateway/habitat/digital_twin/air/), 학습 가중치 불필요 |
+| [개체 탐지](lizard-hybrid-hinge-v1/) | 탐지 후보 판별 및 점수 결합 | [영상 분석 프로그램](../behavior-recorder/) |
 
-최종 5시간 MLP는 센서 이력으로 습도를 예측합니다. 펌프 작동 코드와 분무량 예측은 포함하지 않습니다.
+[두 환경 모델 비교](environment-mlp/)에서 학습 자료와 평가 조건을 구분합니다. 예측값은 실제 측정 기록과 별도로 저장하며 펌프 작동을 승인하지 않습니다.
 
-## 개체 탐지 연구 모델
+## 개체 탐지 자료
 
-우리 학습 결과 중 작은 판별기·결합 모델 파일과 대표 평가 요약을 보관합니다.
+작은 판별기와 결합 모델인 `verifier.json`, `joint.json`을 제공합니다. 대형 탐지기와 특징 추출기 가중치는 별도로 준비해야 합니다. [파일 명세](lizard-hybrid-hinge-v1/manifest.json)의 해시와 일치하는 구성요소를 [패키징 도구](../behavior-recorder/scripts/package_hybrid_model.py)로 묶어 사용하세요.
 
-- [`lizard-hybrid-hinge-v1/`](lizard-hybrid-hinge-v1/): 직접 학습한 `verifier.json`·`joint.json`과 파일 해시
-- [대표 결과와 한계](RESULTS.md) · [집계 근거](evaluation-summary.json)
-- [학습·추론 코드](../behavior-recorder/)
-
-**개체 탐지 모델은 완전한 추론 패키지가 아닙니다.** 대형 탐지기·특징 추출기 가중치는 제외했고,
-필요한 파일의 해시는 모델 폴더의 `manifest.json`에 기록했습니다.
-일치하는 구성요소를 준비한 뒤 기존 `scripts/package_hybrid_model.py`로 묶어야 합니다.
-이 과거 구성요소를 최근 결합 파이프라인 전체나 운영 검증 모델로 해석하지 마세요.
-
-전체 실험 후보·중간 체크포인트·로컬 저장공간 정리 로그는 게시하지 않습니다.
+[평가 요약](RESULTS.md)과 [집계 자료](evaluation-summary.json)는 당시의 개발 평가 결과입니다. 원본 영상과 학습 데이터, 중간 체크포인트는 공개본에서 제외했습니다.

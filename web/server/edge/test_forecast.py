@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from django.test import TestCase, override_settings
 from django.utils import timezone
+from habitat import camera_ir
 from habitat.models import Store
 
 from . import forecast
@@ -113,10 +114,7 @@ class ForecastTests(TestCase):
         self.assertEqual(self.get()["status"], "ready")
         self.assertEqual(HumidityForecast.objects.count(), 1)
 
-    def test_rolling_forecast_preserves_previous_curve(self):
-        self.upload()
-        self.login()
-        original = self.get()
+    def upload_next_window(self):
         self.clock.return_value = self.now + timedelta(minutes=5)
         self.body = fixture_batch(self.clock.return_value)
         self.body["gateway"]["cages"][0]["state"]["telemetry"]["message_id"] = str(uuid4())
@@ -124,11 +122,47 @@ class ForecastTests(TestCase):
         for event in self.body["events"]:
             event["event_sequence"] += 5
         self.upload()
+
+    def test_rolling_forecast_preserves_previous_curve(self):
+        self.upload()
+        self.login()
+        original = self.get()
+        self.upload_next_window()
         current = self.get()
         self.assertEqual(current["status"], "ready")
         self.assertEqual(current["origin_at"], original["expires_at"])
         self.assertEqual(HumidityForecast.objects.count(), 2)
         self.assertEqual(HumidityForecast.objects.earliest("origin_at").result, original)
+
+    def test_camera_outage_does_not_block_next_forecast(self):
+        self.upload()
+        self.login()
+        original = self.get()
+        config = {"gateway": {"site_id": "STORE-001", "gateway_id": "PI-001",
+                              "cage_ids": ["CAGE-001"]},
+                  "camera_roles": {"CAGE-001": {"front": "CAGE-001-FRONT"}}}
+        url = "/api/camera/hls/CAGE-001-FRONT/index.m3u8"
+        cache = camera_ir.InventoryCache(clock=lambda: timezone.now().timestamp())
+        with (patch.object(camera_ir, "_config", return_value=(config, "https://pi.example")),
+              patch.object(camera_ir, "_inventory_cache", cache),
+              patch.object(camera_ir, "_client") as client):
+            inventory = (200, b'{"site_id":"STORE-001","gateway_id":"PI-001","cage_ids":["CAGE-001"],'
+                              b'"cameras":[{"id":"CAGE-001-FRONT","cage_id":"CAGE-001"}]}')
+            playlist = (200, b"#EXTM3U\n#EXTINF:2,\nb2274a89-8f2a-4e2b-a1be-309f3ba80d44/12.ts\n")
+            client.return_value.request.side_effect = [
+                inventory, camera_ir.CameraError("camera_upstream_unavailable", 503), inventory, playlist,
+            ]
+            self.assertEqual(self.browser.get(url).status_code, 503)
+            self.upload_next_window()
+            updated = self.get()
+            self.assertEqual(updated["origin_at"], original["expires_at"])
+            self.assertEqual(len(updated["predicted_rh_percent"]), 60)
+            response = self.browser.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.content, playlist[1])
+            self.assertEqual(self.get(), updated)
+            self.assertEqual(self.browser.get("/api/enclosures/received-cage/camera/").status_code, 404)
+            self.assertFalse(CommandState.objects.exists())
 
     def test_bad_sensor_invalidates_window(self):
         self.body["events"][11]["payload"]["readings"]["T2"].update(value=None, quality="crc_error")

@@ -7,17 +7,16 @@
 
 ## 빠르게 확인하기
 
-현재 모델은 별도 브랜치에 있습니다. Linux 또는 Windows의 WSL에서 아래 명령으로 파일을 받아 무결성을 확인할 수 있습니다.
+이 폴더는 가상 분무 실험용입니다. 웹 습도 예측은 [최종 5시간 모델](../2026-12-03-smooth-l1-final/)을 사용합니다. Linux 또는 WSL에서 저장소 루트를 기준으로 파일을 확인하세요.
 
 ```bash
-git clone --branch codex/environment-mlp-weights-20261001 https://github.com/BbangYi/EasyRep.git
-cd EasyRep/models/environment-mlp/2026-10-01
+cd models/environment-mlp/2026-10-01
 sha256sum --check SHA256SUMS
 ```
 
 네 파일 모두 `OK`로 표시되면 저장된 파일이 기록된 SHA-256과 일치합니다. 이 확인은 **파일이 기록된 해시와 일치하는지 확인하는 과정**이며, 추론이 정상 동작하거나 실제 환경에서 정확하다는 뜻은 아닙니다.
 
-> 이 브랜치는 모델 파일 보관용입니다. 학습·추론 코드는 현재 [Gateway·펌웨어 브랜치](https://github.com/BbangYi/EasyRep/tree/jaysj0226/gateway-firmware-models)에 별도로 있습니다.
+학습과 추론 코드는 [Gateway 환경 실험 폴더](../../../gateway/experiments/environment_sim/)에 있습니다.
 
 ## 들어 있는 파일
 
@@ -25,7 +24,7 @@ sha256sum --check SHA256SUMS
 | --- | --- |
 | [model_1sensors.npz](model_1sensors.npz) | 온도 센서 1개 구성의 가중치 |
 | [model_2sensors.npz](model_2sensors.npz) | 온도 센서 2개 구성의 가중치 |
-| [model_3sensors.npz](model_3sensors.npz) | 온도 센서 3개 구성의 가중치. 현재 Gateway 브랜치의 CUDA 추론 코드가 사용 |
+| [model_3sensors.npz](model_3sensors.npz) | 온도 센서 3개 구성의 가중치. Gateway의 CUDA 추론 코드가 사용 |
 | [training_report.json](training_report.json) | 학습 시점, 데이터 분할, 검증 손실, 소스와 가중치 해시 |
 | [SHA256SUMS](SHA256SUMS) | 가중치 3개와 학습 보고서의 무결성 확인값 |
 
@@ -84,16 +83,24 @@ sha256sum --check SHA256SUMS
 - 가중치와 학습 보고서의 해시는 GPU 데스크탑 원본 및 GitHub에 저장된 파일과 각각 대조했습니다.
 - 확인한 Gateway 코드와 설정은 **학습 보고서에 기록된 당시 파일과 해시가 다릅니다**. 이번 CPU 합성 평가에서 세 모델의 로딩과 추론은 통과했지만, 학습 당시 파일과 동일하다는 뜻은 아닙니다. CUDA와 실제 환경은 별도 확인이 필요합니다.
 - Gateway 코드는 `HABITAT_ENV_MODEL_DIR` 환경 변수로 모델 디렉터리를 지정합니다. 운영·평가 파일은 저장소 밖의 실행 디렉터리에서 관리하고, Pi·GPU·SaaS의 설정은 각 환경에 맞게 구성하세요.
-- 두 브랜치를 통합할 때 Gateway 쪽 모델 명세와 README의 **원본 확인 대기** 상태를 갱신해야 합니다.
+- [파일 명세](../manifest.json)에 이 버전의 해시와 크기가 기록되어 있습니다.
 
 ### 추론 코드와 함께 검증하기
 
-두 브랜치를 통합하거나 Gateway 코드가 준비된 환경에서, 가중치 세 개와 학습 보고서를 저장소 밖의 같은 실행용 모델 폴더에 준비하세요. 다음은 GPU 데스크탑의 기존 모델 경로를 사용하는 예시입니다. 다른 환경에서는 경로를 변경하고 Python과 NumPy를 준비해야 합니다.
+저장소 루트에서 Python과 NumPy가 준비된 시험 환경으로 실행합니다. 매번 빈 임시 폴더에 평가 파일을 만들어 이전 결과를 보존합니다.
 
 ```bash
-export HABITAT_ENV_MODEL_DIR="$HOME/.local/share/habitat-gpu/models/environment"
-cd gateway
-python3 experiments/environment_sim/predictive_misting.py --evaluate --check
+(
+  set -e
+  m=models/environment-mlp/2026-10-01
+  (cd "$m" && sha256sum --check SHA256SUMS)
+  d=$(mktemp -d)
+  export HABITAT_ENV_MODEL_DIR="$d"
+  cp "$m"/model_*sensors.npz "$m/training_report.json" "$d/"
+  echo "$d"
+  cd gateway
+  python3 experiments/environment_sim/predictive_misting.py --evaluate --check
+)
 ```
 
 이 명령은 합성 데이터로 평가·검사를 실행하고 `prediction_results.json`과 `prediction_checks.json`을 모델 폴더에 기록합니다. 위의 합성 데이터 평가는 격리된 임시 폴더에서 이 명령을 실행한 결과입니다.

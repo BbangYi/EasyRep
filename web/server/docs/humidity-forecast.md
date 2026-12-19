@@ -16,13 +16,15 @@ python -m pip install -r requirements.txt
 python ../../models/environment-mlp/2026-12-03-smooth-l1-final/selfcheck.py
 python manage.py check
 python manage.py shell -c "from edge.forecast import load_release; load_release(); print('Model OK')"
-python manage.py test edge.test_forecast edge.test_mist_policy
+python manage.py test habitat.test_camera_ir edge.test_forecast edge.test_mist_policy
 python manage.py migrate --plan
 cd ..
 npm ci
 npm run test:source
 npm run build:static
 ```
+
+카메라와 예측의 상호 영향을 확인하려면 웹 폴더에서 [브라우저 통합 시험](../../README.md#운영-카메라-재연결)도 실행한다. 이때 공개 모델의 합성 예시와 임시 영상만 사용한다.
 
 ## 운영 반영과 확인
 
@@ -47,3 +49,5 @@ npm run build:static
 모델은 최근 온습도로 습도 추세를 예측한다. 앞으로의 분무나 환기 일정은 입력에 없다. 공기 습도로 벽면과 바닥재의 건조 상태를 판정하지 않는다.
 
 서버는 검증된 예측 오차 범위와 표면 상태가 없으면 분무 판단을 보류한다. `edge.mist_policy.simulate_cycle`은 시험용 조건에서만 분무 시간과 중단 사유를 계산한다. `hardware_execution_allowed`는 항상 거짓이다. 운영 전에는 실제 분사량과 표면 건조 이력으로 기준을 검증하고, 수위 저하, 누수, 통신 단절, 재시작과 중복 명령 시 실물 장치의 정지를 별도로 시험해야 한다.
+
+이 배포에서 R15 분무 브리지를 활성화하지 않는다. 현재 웹 서버가 지원하지 않는 R15 전용 명령 상태가 센서와 한 묶음으로 전송되면 동기화 요청 전체가 거절될 수 있다. 브리지 도입 전에 양쪽의 명령 형식과 수신 시험을 먼저 맞춰야 한다.

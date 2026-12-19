@@ -1,0 +1,2 @@
+# The release manifest authenticates exact file bytes across checkouts.
+*.py text eol=lf

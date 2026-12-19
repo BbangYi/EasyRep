@@ -3,10 +3,12 @@
 import hashlib
 import json
 import logging
+from functools import partial
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from .models import Binding, CommandState, CurrentState, Event, Gateway, Measurement
+from . import forecast
 
 logger = logging.getLogger(__name__)
 
@@ -266,6 +268,15 @@ def ingest(batch, credential_digest):
             gateway.snapshot_sent_at = batch.sent_at
         gateway.last_received_at = timezone.now()
         gateway.save(update_fields=["snapshot", "snapshot_sent_at", "last_received_at"])
+        for cage_id in cages:
+            item = bindings[cage_id].enclosure
+            if forecast.enabled(item, gateway):
+                # A failed forecast must never roll back or reject a telemetry batch.
+                origin = forecast.bucket(gateway.last_received_at)
+                backfill = any(e.enclosure_id == item.pk and e.sampled_at and e.sampled_at <= origin
+                               for e in pending)
+                transaction.on_commit(partial(forecast.refresh, gateway.pk, item.pk,
+                                              backfill=backfill), robust=True)
     return {
         "schema_version": 1,
         "site_id": batch.site_id,

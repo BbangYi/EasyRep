@@ -24,10 +24,12 @@ export function EnvironmentWorkspace({ cage, mode, onModeChange, onManagement }:
 }) {
   return <div className="live-environment-workspace">
     <div className="live-segment live-analysis-modes" role="group" aria-label="환경 분석 구분">
-      {([["measured", "현재·기간 추세"], ...(cage.spatialLayout ? [["spatial", "공간 온도"]] as const : [])] as const).map(([value, label]) =>
+      {([["measured", "현재·기간 추세"],
+        ...(cage.forecastEnabled ? [["forecast", "습도 예측"]] as const : []),
+        ...(cage.spatialLayout ? [["spatial", "공간 온도"]] as const : [])] as const).map(([value, label]) =>
         <button key={value} aria-pressed={mode === value} onClick={() => onModeChange(value)}>{label}</button>)}
     </div>
-    {mode === "measured" ? <Environment cage={cage} /> : mode === "spatial" ? <SpatialEnvironment cage={cage} /> : <EnvironmentInsights cage={cage} mode={mode} onMeasured={() => onModeChange("measured")} onManagement={onManagement} />}
+    {mode === "measured" ? <Environment cage={cage} /> : mode === "spatial" ? <SpatialEnvironment cage={cage} /> : <EnvironmentInsights cage={cage} onMeasured={() => onModeChange("measured")} onManagement={onManagement} />}
   </div>;
 }
 

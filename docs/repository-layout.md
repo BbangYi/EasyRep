@@ -1,12 +1,12 @@
 # 저장소 구조와 배포 경계
 
-2026-11-26 통합 기준. 기존 `web/`, `behavior-recorder/`, `models/`의 소유 책임을
+기존 `web/`, `behavior-recorder/`, `models/`의 소유 책임을
 유지하고 HabitatOS 공개 소스를 `gateway/`에 추가한다. 매장별 소스 복사본은 만들지 않는다.
 
 | 위치 | 책임 | 실행 대상 |
 |---|---|---|
 | `web/standalone/`, `web/server/` | 계정·매장·사육장, 센서 이력, 카메라/IR 인증 중계 | SaaS 서버·브라우저 |
-| `web/server/edge/` | Pi 데이터의 SaaS 수신·저장·조회 | SaaS 서버 |
+| `web/server/edge/` | Pi 실측 기록의 수신, 저장, 조회와 5시간 습도 예측 | SaaS 서버 |
 | `gateway/habitat_gateway/` | MQTT 수집, 로컬 저장, API, 카메라 화면·송출 | 매장 Pi |
 | `gateway/habitat/control/` | IR 등 장치 제어·응답·유효 시간 관리 | 매장 Pi |
 | `gateway/habitat/vision/` | 카메라 ID 발견, 입력 수신, 재연결 | 매장 Pi |
@@ -55,12 +55,9 @@ Git push와 PR 병합은 실물 펌웨어 업로드·서비스 적용을 자동�
 `models/thermal-air/`는 정본 코드·설정·가정을 연결한다. 현재 공간 추정 모델은
 20×20×30cm 조건을 갖고 있으며 임의 크기의 사육장 정확도가 검증된 모델은 아니다.
 
-`models/environment-mlp/`는 합성 데이터 기반 MLP의 코드와 예상 최종 파일을 명시한다.
-GPU 데스크탑의 `model_1sensors.npz`, `model_2sensors.npz`, `model_3sensors.npz`,
-`training_report.json`을 확보한 후 보고서의 가중치 해시·학습 소스·설정 출처를 대조한다.
-검증 전 가중치 해시나 모델 버전을 추정하지 않는다. 현재 이 네 파일은 미포함이다.
-검증한 최종 자산만 버전 디렉터리 또는 GitHub Release로 게시하고 manifest를 갱신한다.
-GPU 실행은 `HABITAT_ENV_MODEL_DIR`로 설치된 모델 위치를 선택한다.
+[5시간 습도 예측](../models/environment-mlp/2026-12-03-smooth-l1-final/)은 Pi의 기존 동기화 요청을 받은 Django 서버에서 계산한다. [운영 반영 절차](../web/server/docs/humidity-forecast.md)에 따라 모델과 서버의 상대 경로를 유지한다.
+
+[60분 환경 모델](../models/environment-mlp/2026-10-01/)은 가상의 분무 계획을 비교하는 연구용 모델이다. 세 가지 가중치와 학습 보고서를 포함한다. 실험용 모델 경로는 `HABITAT_ENV_MODEL_DIR`로 지정한다. 두 모델 모두 실제 펌프에 명령을 보내지 않는다.
 
 ## 통합에서 제외한 항목
 

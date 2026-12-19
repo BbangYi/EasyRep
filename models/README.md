@@ -1,25 +1,19 @@
-# 모델 안내
+# EasyRep 모델 안내
 
-이 폴더는 **어떤 계산 모델이 있고, 실행에 어떤 파일이 필요한지** 정리하는 곳입니다. 모델마다 준비 상태가 다르므로 아래 표에서 먼저 확인하세요.
+웹의 **습도 예측**에 쓰는 파일은 [최종 Smooth L1 가중치](environment-mlp/2026-12-03-smooth-l1-final/final_mlp_smooth_l1_seed17.npz)입니다. 서버가 [추론 코드](environment-mlp/2026-12-03-smooth-l1-final/predict.py)를 불러와 실행합니다. [웹 배포 안내](../web/server/docs/humidity-forecast.md)에서 필요한 파일과 확인 방법을 볼 수 있습니다.
 
-| 폴더 | 하는 일 | 현재 들어 있는 것 |
+| 용도 | 입력과 결과 | 실행 위치 |
 |---|---|---|
-| [thermal-air](thermal-air/) | 세 지점의 온도로 공간 온도를 추정하고, 별도 수식으로 냉난방 부하를 계산 | 코드 위치·수식·가정 안내. 학습 가중치는 필요 없음 |
-| [environment-mlp](environment-mlp/) | 온습도 이력과 분무 계획을 보고 앞으로의 변화를 예측 | 학습·예측 코드 안내와 파일 목록. **최종 가중치와 학습 보고서는 원본 확인 대기** |
-| [lizard-hybrid-hinge-v1](lizard-hybrid-hinge-v1/) | 도마뱀 탐지 과정에서 후보를 판별하고 점수를 결합 | 작은 학습 결과 `verifier.json`, `joint.json`. 대형 탐지기·특징 추출기 파일은 별도 필요 |
+| [5시간 습도 예측](environment-mlp/2026-12-03-smooth-l1-final/) | CAGE-002의 30분 실측에서 5분 간격의 습도 60개 예측 | Django 서버 |
+| [60분 분무 계획 비교](environment-mlp/2026-10-01/) | 환경 이력과 가상 분무 계획에 따른 온습도 및 표면 온도 변화 | [합성 환경 실험](../gateway/experiments/environment_sim/) |
+| [손 분무 보정 연구](environment-mlp/2026-11-30-manual-mist-research/) | 특정 손 분무 사례로 기존 예측에 더할 보정값 추정 | 과거 실험 자료, 웹에 미적용 |
+| [공간 온도 추정](thermal-air/) | 세 지점 온도로 공간 온도를 추정하고 별도 수식으로 냉난방 부하 계산 | [열전달 모델](../gateway/habitat/digital_twin/air/), 학습 가중치 불필요 |
+| [개체 탐지](lizard-hybrid-hinge-v1/) | 탐지 후보 판별 및 점수 결합 | [영상 분석 프로그램](../behavior-recorder/) |
 
-## 코드와 가중치는 무엇이 다른가요?
+[두 환경 모델 비교](environment-mlp/)에서 학습 자료와 평가 조건을 구분합니다. 예측값은 실제 측정 기록과 별도로 저장하며 펌프 작동을 승인하지 않습니다.
 
-**코드**는 계산 순서와 방법입니다. **가중치**는 AI가 학습하면서 얻은 숫자들을 저장한 파일입니다. AI 모델은 코드가 있어도 맞는 가중치가 없으면 기존 학습 결과로 예측할 수 없습니다. 반면 `thermal-air`처럼 정해진 수식을 계산하는 모델에는 학습 가중치가 없습니다.
+## 개체 탐지 자료
 
-각 폴더의 `manifest.json`은 파일 목록과 확인 정보를 기록합니다. `sha256`은 파일이 같은지 대조하는 검사값입니다. 값이 `null`이거나 상태가 `pending`이면 아직 확인된 파일로 취급하지 않습니다.
+작은 판별기와 결합 모델인 `verifier.json`, `joint.json`을 제공합니다. 대형 탐지기와 특징 추출기 가중치는 별도로 준비해야 합니다. [파일 명세](lizard-hybrid-hinge-v1/manifest.json)의 해시와 일치하는 구성요소를 [패키징 도구](../behavior-recorder/scripts/package_hybrid_model.py)로 묶어 사용하세요.
 
-## 프로그램과 연결되는 위치
-
-- 환경·열 계산 코드는 [`gateway/`](../gateway/)에 있습니다. Pi의 센서 처리, 공간 온도 표시, 별도 GPU의 환경 예측과 연결됩니다.
-- 영상·행동 분석 코드는 [`behavior-recorder/`](../behavior-recorder/)에 있습니다. 환경 MLP와는 다른 모델입니다.
-- 이 폴더에는 실행 코드를 다시 복사하지 않습니다. 각 모델 안내에서 원래 코드로 이동할 수 있습니다.
-
-기존 영상 모델의 [평가 요약](RESULTS.md)과 [집계 자료](evaluation-summary.json)는 당시 실험 결과입니다. 모든 분석 기능이나 실제 사육장 성능이 검증됐다는 뜻은 아닙니다. 필요한 외부 모델 파일을 준비한 뒤 [기존 패키징 도구](../behavior-recorder/scripts/package_hybrid_model.py)를 사용합니다.
-
-원본 영상·학습 데이터·중간 학습 파일은 여기에 쌓지 않습니다. 환경 모델의 계산값과 예측값도 실제 센서 측정값이나 장치 제어 승인과 구분합니다.
+[평가 요약](RESULTS.md)과 [집계 자료](evaluation-summary.json)는 당시의 개발 평가 결과입니다. 원본 영상과 학습 데이터, 중간 체크포인트는 공개본에서 제외했습니다.

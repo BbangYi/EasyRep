@@ -1,15 +1,22 @@
-// Built actual CameraVideo + hls.js + Chromium, with synthetic local media only.
+// Actual CameraVideo and EnvironmentInsights, with synthetic local data only.
 // No account credentials, actual Gateway/camera routes, or IR requests are used.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { build } from "vite";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { build, normalizePath } from "vite";
 import { createServer } from "node:http";
 import react from "@vitejs/plugin-react";
 
-const web = fileURLToPath(new URL("../", import.meta.url));
-const temporary = await mkdtemp("/tmp/easyrep-camera-browser-");
+const web = normalizePath(fileURLToPath(new URL("../", import.meta.url)));
+const model = join(web, "../models/environment-mlp/2026-12-03-smooth-l1-final");
+const expected = JSON.parse(await readFile(join(model, "synthetic_expected_predictions.json"), "utf8"));
+const manifest = JSON.parse(await readFile(join(model, "model_manifest.json"), "utf8"));
+const sample = JSON.parse(await readFile(join(model, "example_input.json"), "utf8"));
+const temporary = await mkdtemp(join(tmpdir(), "easyrep-camera-browser-"));
+let forecast = { status: "unavailable", reason: "history_incomplete" };
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const requests = [], pendingResponses = new Set(), errors = [], diagnostics = [], checks = [];
 const modes = { A: "ok", B: "ok" };
@@ -20,6 +27,7 @@ const fixture = `
 import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {CameraVideo} from './enclosure-viewer';
+import {EnvironmentInsights} from './environment-insights';
 const counts={A:0,B:0}, intents={A:false,B:false};
 const originalPlay=HTMLMediaElement.prototype.play;
 HTMLMediaElement.prototype.play=function(){
@@ -53,7 +61,10 @@ function Fixture(){
  return <main>{['A','B'].map(id=><section key={id} id={'camera-'+id}>
   <h2>{id}</h2>{mounted[id]&&<CameraVideo key={generation[id]} playlist={'/fixture/'+id+'/index.m3u8'}
     available={available[id]} initiallyPaused={intents[id]} onPauseIntent={paused=>{intents[id]=paused;}}/>}
- </section>)}</main>;
+ </section>)}
+ <EnvironmentInsights cage={{id:'fixture',forecastEnabled:true,source:'sensor',stale:false,gateway:{status:'connected'}}}
+   onMeasured={()=>{}} onManagement={()=>{}}/>
+ </main>;
 }
 createRoot(document.getElementById('root')).render(<Fixture/>);
 `;
@@ -69,7 +80,11 @@ async function generate() {
   await new Promise((resolve, reject) => {
     const timer = setTimeout(() => { ffmpeg.kill("SIGKILL"); reject(Error("fixture encode timeout")); }, 60000);
     ffmpeg.on("error", reject);
-    ffmpeg.on("exit", (code) => { clearTimeout(timer); code === 0 ? resolve() : reject(Error(stderr)); });
+    ffmpeg.on("exit", (code) => {
+      clearTimeout(timer);
+      if (code === 0) resolve();
+      else reject(Error(stderr));
+    });
   });
 }
 
@@ -87,6 +102,10 @@ try {
   server = createServer(async (req, res) => {
     try {
       const path = new URL(req.url, "http://127.0.0.1").pathname;
+      if (path === "/api/enclosures/fixture/forecast/") {
+        res.writeHead(forecast ? 200 : 503, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+        res.end(JSON.stringify(forecast)); return;
+      }
       if (path === "/camera-browser-test") {
         res.setHeader("Content-Type", "text/html");
         res.end('<!doctype html><html><head><meta charset="utf-8"><style>video{width:320px;height:240px}main{display:flex}</style></head><body><div id="root"></div><script type="module" src="/fixture.js"></script></body></html>'); return;
@@ -152,7 +171,13 @@ try {
     if (message.method === "Network.requestWillBeSent") network.set(message.params.requestId, message.params.request.url);
     if (message.method === "Network.responseReceived" && message.params.response.status >= 400 && !message.params.response.url.includes("/fixture/")) diagnostics.push({ url: message.params.response.url, status: message.params.response.status });
     if (message.method === "Network.loadingFailed") diagnostics.push({ url: network.get(message.params.requestId), networkError: message.params.errorText });
-    if (message.id) { const work = pending.get(message.id); pending.delete(message.id); if (work) message.error ? work.reject(Error(message.error.message)) : work.resolve(message.result); }
+    if (message.id) {
+      const work = pending.get(message.id);
+      pending.delete(message.id);
+      if (!work) return;
+      if (message.error) work.reject(Error(message.error.message));
+      else work.resolve(message.result);
+    }
   };
   const call = (method, params = {}) => new Promise((resolve, reject) => {
     const id = ++sequence;
@@ -187,12 +212,39 @@ try {
   const documentMarker = await evaluate("window.__documentMarker=Math.random()");
   passed("both actual components decode advancing frames");
 
+  await until("document.body.textContent.includes('연속 실측 기록')");
   let before = await frames(); modes.A = "playlist503";
   await delay(8000); assert.ok((await frames()).B.frames > before.B.frames + 25, "B must continue during A503");
   assert.ok(requests.some((item) => item.camera === "A" && item.status === 503));
+  const now = Date.now(), stamp = new Date(now).toISOString();
+  forecast = {
+    status: "ready", origin_at: stamp, generated_at: stamp, measured_at: stamp,
+    expires_at: new Date(now + 300000).toISOString(), observed_rh: sample.history.at(-1)[1],
+    model_id: manifest.artifact_version, model_sha256: manifest.final_weights.sha256,
+    minutes_ahead: expected.minutes_ahead, predicted_rh_percent: expected.final_mlp_rh_percent,
+    decision: { state: "unavailable", reason: "unverified_uncertainty", hardware_execution_allowed: false },
+  };
+  const rendered = `document.querySelectorAll('.live-forecast-readout option').length === 60 &&
+    document.querySelector('.live-forecast-readout output')?.textContent === '${forecast.predicted_rh_percent.at(-1).toFixed(1)}%'`;
+  await until(rendered, 15);
+  assert.ok((await frames()).A.status, "A must still be reconnecting while forecast polling succeeds");
+  passed("humidity forecast refreshes during playlist503 using the final model's synthetic curve");
   modes.A = "ok"; before = await frames();
   await until(`window.__fixture.snapshot().A.frames>${before.A.frames + 15} && !window.__fixture.snapshot().A.paused`, 35);
+  assert.ok(await evaluate(rendered), "video recovery must preserve the forecast");
   await latest(); passed("transient playlist503 recovers without stopping other camera");
+
+  const previousForecast = forecast;
+  before = await frames();
+  forecast = null;
+  await until("document.body.textContent.includes('사이트 점검 중') && !document.querySelector('.live-forecast-plot')", 15);
+  forecast = previousForecast;
+  await until(rendered, 15);
+  const recovered = await frames();
+  for (const id of ["A", "B"]) {
+    assert.ok(recovered[id].frames > before[id].frames + 25 && !recovered[id].paused);
+  }
+  passed("forecast503 hides stale data and recovers while both videos keep playing");
 
   const since404 = Date.now(); modes.A = "segment404"; before = await frames();
   for (let i = 0; i < 150 && !requests.some((item) => item.at >= since404 && item.status === 404); i++) await delay(100);

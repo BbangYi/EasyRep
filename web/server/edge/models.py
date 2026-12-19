@@ -111,3 +111,21 @@ class Measurement(models.Model):
             fields=["gateway", "enclosure", "message_id"], name="unique_received_measurement"
         )]
         indexes = [models.Index(fields=["enclosure", "sampled_at"], name="measurement_cage_time")]
+
+
+class HumidityForecast(models.Model):
+    """An immutable forecast issued from one gateway's measurements."""
+
+    gateway = models.ForeignKey(Gateway, on_delete=models.CASCADE)
+    enclosure = models.ForeignKey("habitat.Enclosure", on_delete=models.CASCADE)
+    origin_at = models.DateTimeField()
+    generated_at = models.DateTimeField()
+    model_sha256 = models.CharField(max_length=64)
+    node_id = models.CharField(max_length=64)
+    result = models.JSONField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=["enclosure", "gateway", "origin_at", "model_sha256"],
+            name="unique_humidity_forecast",
+        )]

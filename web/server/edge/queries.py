@@ -10,6 +10,7 @@ from django.views.decorators.http import require_GET
 from habitat.access import allowed_enclosures
 from .models import CommandState, Event, Measurement
 from .spatial import layout_for
+from . import forecast
 
 HISTORY_LIMIT = 2000
 
@@ -114,6 +115,7 @@ def describe(item, now):
         "geometryRevision": config.get("geometry_revision"),
         "placementRevision": config.get("placement_revision"),
         "spatialLayout": layout_for(item, config, gateway),
+        "forecastEnabled": forecast.enabled(item, gateway),
     }
 
 
@@ -154,6 +156,12 @@ def period(request):
         return end - timedelta(hours=hours), end
     except (ValueError, TypeError, OverflowError):
         return None, None
+
+
+@require_GET
+def humidity_forecast(request, enclosure_id):
+    item = get_object_or_404(scoped(request.user), pk=enclosure_id)
+    return JsonResponse(forecast.current_forecast(item, timezone.now()))
 
 
 @require_GET

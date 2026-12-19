@@ -121,7 +121,7 @@ python3 -B tests/hardware/check_cage_node.py
 
 실제 매장 설정은 `/etc/habitat-gateway/`와 사용자별 `.config/habitatos/` 등 소스 밖의 경로에 보관합니다. Wi-Fi·MQTT 암호, API·IR 키, TLS 개인 키, 장치별 `config.h`·`config.json`과 전체 플래시 백업은 Git에 올리지 않습니다. 저장소의 설정 파일에는 실제 값 대신 예제가 들어 있습니다.
 
-열역학 모델은 가정한 물리 조건과 센서값으로 공간 온도를 추정합니다. MLP는 합성 데이터로 학습한 환경 예측 모델이며, 현재 최종 가중치와 학습 보고서는 원본 확인 대기입니다. [열역학 모델 안내](../models/thermal-air/README.md)와 [MLP 안내](../models/environment-mlp/README.md)에서 입력·출력과 현재 준비 상태를 확인할 수 있습니다.
+[열전달 모델](../models/thermal-air/)은 센서값으로 공간 온도를 추정합니다. [60분 환경 모델](../models/environment-mlp/2026-10-01/)로 가상 분무 계획을 비교할 수 있으며, 센서 구성별 가중치 3개와 학습 보고서를 포함합니다. 웹의 [5시간 습도 예측](../web/server/docs/humidity-forecast.md)은 Pi에서 보낸 실측 기록으로 Django 서버에서 계산합니다. 이 기능을 위해 Pi에 모델을 설치할 필요는 없습니다.
 
 영상, 데이터베이스, 모델 평가 결과, 캐시, 배포 파일은 실행용 경로에 보관합니다. 기존 `First_Connection_R1`의 8092 수신기, 날짜별 전달본, `/opt/habitat-gateway/current`의 설치 결과를 별도 개발 소스로 관리하지 않습니다.
 

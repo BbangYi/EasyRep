@@ -295,6 +295,18 @@ Check authenticated ingestion at `/v1/edge/sync`, database persistence, and UI v
 with a fresh real sensor sample. Gateway heartbeat alone does not prove sensor freshness.
 Use external device configuration and existing credentials; never commit production values.
 
+## 서버 SQLite 백업과 인증키 파일
+
+`web/server`에서 실제 서버 DB 경로와 별도 백업 폴더를 지정합니다. 아래는 실행 예시입니다.
+
+```sh
+python ops/backup_database.py --database /path/to/db.sqlite3 --directory /path/to/backups --keep-days 30
+```
+
+실행 중인 DB에서 커밋한 변경 사항까지 복사합니다. 복사본의 무결성을 확인한 후에만 백업 파일을 확정하고 경로를 출력합니다. 백업에 실패하면 이전 백업을 정리하지 않습니다. 보관 기간은 기본 30일이며 1일 이상으로 설정할 수 있습니다. 지정한 폴더에서 수정 시각이 보관 기간을 넘긴 `habitatos-YYYYMMDDTHHMMSSffffffZ.sqlite3` 형식의 파일만 정리하므로 수동 백업은 다른 이름이나 별도 폴더에 보관하세요. 이 명령은 자동 실행을 예약하지 않습니다.
+
+게이트웨이 등록과 인증키 교체 시에는 새 파일 경로를 지정합니다. 인증키와 백업은 Linux에서 소유자만 읽고 쓰도록 저장합니다. Windows에서는 접근 권한을 지원하는 파일 시스템과 비공개 폴더를 만들 수 있는 Python 버전이 필요합니다. Python 3.13 이상을 권장합니다.
+
 ## 운영 카메라 재연결
 
 `standalone/enclosure-viewer.tsx`는 API의 `view=top`을 천장, `view=front`를 전면으로 표시합니다. 장치 목록의 `fresh` 변경은 재생기를 다시 만들거나 사용자의 일시 정지를 해제하지 않습니다. 일시적인 목록 조회 실패로 재생기가 제거되어도 같은 패널에서 카메라별 정지 의도를 보존합니다.

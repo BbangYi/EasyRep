@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 import secrets
 from django.core.management.base import BaseCommand, CommandError
@@ -6,6 +5,7 @@ from django.db import transaction
 from edge.ingestion import token_digest
 from edge.models import Gateway
 from habitat.models import AuditEvent
+from ops.private_file import write_token
 
 
 class Command(BaseCommand):
@@ -24,12 +24,8 @@ class Command(BaseCommand):
                     pk=options["gateway_uuid"]
                 )
                 token = secrets.token_urlsafe(48)
-                descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                write_token(path, token)
                 wrote_token = True
-                with os.fdopen(descriptor, "w") as stream:
-                    stream.write(token + "\n")
-                    stream.flush()
-                    os.fsync(stream.fileno())
                 gateway.token_digest = token_digest(token)
                 gateway.save(update_fields=["token_digest"])
                 AuditEvent.objects.create(

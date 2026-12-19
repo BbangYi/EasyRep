@@ -10,6 +10,7 @@ from django.utils import timezone
 from .ingestion import token_digest
 from .models import Binding, CommandState, CurrentState, Event, Gateway, Measurement
 from habitat.models import Enclosure, Organization, SiteSettings, Store, User
+from ops.testing import assert_private_file
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures/sync-request.json").read_text())
 TOKEN = "edge-test-credential-" + "a" * 40
@@ -306,8 +307,8 @@ class EdgeTests(TestCase):
         self.assertEqual(self.send().status_code, 422)
 
     def test_registration_private_token_and_no_implicit_simulation(self):
-        import tempfile, os
-        from django.core.management import call_command
+        import tempfile
+        from django.core.management import call_command, CommandError
         from io import StringIO
 
         with tempfile.TemporaryDirectory() as directory:
@@ -329,7 +330,7 @@ class EdgeTests(TestCase):
             )
             token = secret.read_text().strip()
             self.assertGreaterEqual(len(token), 32)
-            self.assertEqual(os.stat(secret).st_mode & 0o777, 0o600)
+            assert_private_file(self, secret)
             registered = Gateway.objects.get(edge_gateway_id="PI-002")
             self.assertFalse(registered.allow_simulation)
             self.assertNotIn(token, output.getvalue())
@@ -342,9 +343,19 @@ class EdgeTests(TestCase):
             )
             registered.refresh_from_db()
             self.assertNotEqual(registered.token_digest, token_digest(token))
-            self.assertEqual(
-                registered.token_digest, token_digest(new_secret.read_text().strip())
-            )
+            assert_private_file(self, new_secret)
+            rotated = new_secret.read_text().strip()
+            self.assertNotIn(rotated, output.getvalue())
+            self.assertEqual(registered.token_digest, token_digest(rotated))
+
+            with self.assertRaises(CommandError):
+                call_command(
+                    "rotate_gateway_token", str(registered.pk),
+                    token_file=str(secret), stdout=output,
+                )
+            registered.refresh_from_db()
+            self.assertEqual(registered.token_digest, token_digest(rotated))
+            self.assertEqual(token_digest(secret.read_text().strip()), token_digest(token))
 
     def test_bound_cage_cannot_move_store(self):
         from habitat.forms import EnclosureForm

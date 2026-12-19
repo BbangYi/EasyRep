@@ -1,7 +1,6 @@
 """Explicit server-side registration. Never trust tenant/scope from an inbound batch."""
 
 import json
-import os
 from pathlib import Path
 import secrets
 import uuid
@@ -12,6 +11,7 @@ from edge.contracts import Identifier
 from edge.ingestion import token_digest
 from edge.models import Binding, Gateway
 from habitat.models import AuditEvent, Enclosure, Organization, Store
+from ops.private_file import write_token
 
 
 class Command(BaseCommand):
@@ -97,14 +97,8 @@ class Command(BaseCommand):
                         enclosure=enclosure,
                         node_id=cage.get("node_id", ""),
                     )
-                descriptor = os.open(
-                    target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
-                )
+                write_token(target, token)
                 wrote_token = True
-                with os.fdopen(descriptor, "w") as stream:
-                    stream.write(token + "\n")
-                    stream.flush()
-                    os.fsync(stream.fileno())
                 AuditEvent.objects.create(
                     action="Pi 등록", target=f"{store.name} / {gateway.edge_gateway_id}"
                 )

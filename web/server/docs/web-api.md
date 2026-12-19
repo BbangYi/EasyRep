@@ -8,6 +8,7 @@ Base URL: `https://habitatos.kro.kr`. 같은 출처의 Django 세션 쿠키로 �
 | `GET /api/enclosures/` | `asOf`, `items`, `truncated`. 최대 200개 |
 | `GET /api/enclosures/{id}/` | `asOf`, `item` |
 | `GET /api/enclosures/{id}/history/?hours=6` | 측정 이력과 같은 시간축의 명령 기록 |
+| `GET /api/enclosures/{id}/forecast/` | [5시간 습도 예측](humidity-forecast.md). `forecastEnabled`가 참인 사육장에 표시하며, 예측 불가 시 빈 배열과 사유를 반환한다. |
 | `GET /api/enclosures/{id}/records/?kind=all` | 최신 발생순 원본 기록, 상세 payload |
 | `GET /api/enclosures/{id}/commands/` | 명령별 가장 최근 처리 상태 30건 |
 

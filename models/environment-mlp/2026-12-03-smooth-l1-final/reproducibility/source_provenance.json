@@ -1,0 +1,23 @@
+{
+  "selection": {
+    "path": "experiments/mlp_loss_factorial_20261203/selection/selection_report.json",
+    "sha256": "dd2fe84669ff64d78bc6b1c0330a19c2f9b5b8dc65371f308594f5de51061262"
+  },
+  "evaluation": {
+    "path": "experiments/mlp_loss_factorial_20261203/evaluation/evaluation_report.json",
+    "sha256": "79adddc8693e5129791494663be7e3487225e44b332be2b47f58f2a890ab7910"
+  },
+  "comparison_baseline_selection": {
+    "path": "experiments/mlp_matched_20261203/selection/selection_report.json",
+    "sha256": "96ddc7bd39df92e6c0b40df218be2e1313ece0f09a0b4d1101df4f812ae5ce8a"
+  },
+  "comparison_baseline_evaluation": {
+    "path": "experiments/mlp_matched_20261203/evaluation/evaluation_report.json",
+    "sha256": "00b1926c15e7922d02367b99c966ef59c413c863bc9998cf571ef16bddf3f781"
+  },
+  "dataset": {
+    "path": "datasets/model_improve_20261128/latest_dataset_20261128_v2/cage_2d70221efb72.npz",
+    "sha256": "14675b67d8580ba1517b6a2f99ac2f466cc8ccd4a18e05ca73082557fc30f5a4"
+  },
+  "_note": "Paths are logical relative identifiers for separately archived research artifacts, not files included in this public release. Original selection/evaluation reports and the full sensor dataset are not included. Each SHA-256 refers to the original archived source file; changing this provenance path does not change that hash."
+}

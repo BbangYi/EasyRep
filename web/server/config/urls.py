@@ -18,6 +18,7 @@ urlpatterns = [
     path("api/enclosures/", queries.enclosures),
     path("api/enclosures/<slug:enclosure_id>/", queries.current),
     path("api/enclosures/<slug:enclosure_id>/history/", queries.history),
+    path("api/enclosures/<slug:enclosure_id>/forecast/", queries.humidity_forecast),
     path("api/enclosures/<slug:enclosure_id>/overview/", overview),
     path("api/enclosures/<slug:enclosure_id>/records/", queries.records),
     path("api/enclosures/<slug:enclosure_id>/commands/", queries.commands),

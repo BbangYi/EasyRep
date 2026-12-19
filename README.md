@@ -12,6 +12,15 @@
 AI 프로그램 검사는 필요한 의존성을 설치한 환경에서
 `cd behavior-recorder && python -m unittest discover -s tests`로 실행합니다.
 
+
+## 최종 5시간 습도 예측 MLP (2026-12-03)
+
+[최종 Smooth L1 MLP와 사용 방법](models/environment-mlp/2026-12-03-smooth-l1-final/)에서
+가중치, NumPy 추론 코드, 재현 확인, 기존 모델과의 비교 결과를 확인할 수 있습니다.
+실측 센서값으로 학습한 5시간 습도 예측 모델이며, 분무 계획을 입력받는 기존 60분 모델과는 별도입니다.
+웹 서버는 Pi에서 받은 CAGE-002 실측 기록으로 예측을 계산합니다.
+[서버 배포와 점검 방법](web/server/docs/humidity-forecast.md)을 참고하세요. 실제 펌프에는 명령을 보내지 않습니다.
+
 ## 포함 범위
 
 2026-11-25 현재 우리 측 로컬 작업의 소스·테스트·예제 설정을 모았습니다.

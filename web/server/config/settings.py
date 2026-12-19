@@ -3,6 +3,11 @@ from datetime import timedelta
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+# The release is calibrated for one enclosure. Match its database ID as well
+# as the Pi cage and gateway IDs, which can be reused in another store.
+HUMIDITY_FORECAST_ENCLOSURE = os.environ.get(
+    "HABITAT_FORECAST_ENCLOSURE_ID", "ef17c3f7-329b-4b14-8be4-b720c8666e31"
+)
 DEBUG = os.environ.get("HABITAT_DEBUG") == "1"
 SECRET_KEY = os.environ["HABITAT_SECRET_KEY"]
 ALLOWED_HOSTS = os.environ.get("HABITAT_ALLOWED_HOSTS", "habitatos.kro.kr").split(",")

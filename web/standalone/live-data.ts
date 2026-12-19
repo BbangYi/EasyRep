@@ -45,6 +45,7 @@ export type Cage = {
   geometryRevision: number | null;
   placementRevision: number | null;
   spatialLayout?: SpatialLayout | null;
+  forecastEnabled?: boolean;
 };
 export type Point = {
   id?: string;

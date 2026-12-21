@@ -87,12 +87,23 @@ test("nonfatal503/404 errors reload once; fast budget becomes slow probes withou
 });
 
 test("probe timeout and unmount cancel the single in-flight request and timers", async () => {
-  const r = rig({ pending: true }); await r.advance(8000);
+  const r = rig({ pending: true }); r.controller.wake(); await r.advance(8000);
   assert.equal(r.aborted, 1); await r.advance(1000); assert.equal(r.probeCalls, 2);
   r.controller.destroy(); await settle();
   assert.equal(r.aborted, 2); assert.equal(r.timers.size, 0); assert.equal(r.frames.size, 0);
   const count = r.statuses.length; await r.advance(60000);
   assert.equal(r.probeCalls, 2); assert.equal(r.statuses.length, count);
+});
+
+test("freshness cannot override an access denial or start playback in a hidden tab", async () => {
+  const r = rig({ codes: [503, 403] }); await settle();
+  r.hidden(true); r.controller.wake(); await r.advance(32000);
+  assert.equal(r.probeCalls, 1);
+  r.hidden(false); await settle();
+  assert.equal(r.statuses.at(-1), "denied");
+  r.controller.wake(); await r.advance(32000);
+  assert.equal(r.probeCalls, 2); assert.equal(r.active, 0);
+  r.controller.destroy();
 });
 
 test("stable decoded playback, not manifest success or seeking, resets retry budget", async () => {
@@ -113,6 +124,40 @@ test("decoded-frame stall recovers; clock movement alone is not progress", async
   const r = rig(); await settle(); r.frame(1); r.frame(2); r.video.currentTime = 500;
   await r.advance(8000); assert.equal(r.active, 0);
   await r.advance(1000); assert.equal(r.probeCalls, 2); r.controller.destroy();
+});
+
+test("fresh camera or network recovery wakes a waiting player exactly once", async () => {
+  const r = rig({ codes: [503, 503, 503, 503, 503, 200] });
+  await r.advance(16000); assert.equal(r.statuses.at(-1), "waiting");
+  r.controller.wake(); r.controller.wake(); await settle();
+  assert.equal(r.probeCalls, 6); assert.equal(r.active, 1);
+  for (let i = 1; i <= 31; i++) { r.frame(i); await r.advance(1000); }
+  r.controller.wake(); await settle();
+  assert.equal(r.probeCalls, 6); assert.equal(r.statuses.at(-1), "playing");
+  r.pause(); r.controller.wake(); await r.advance(31000);
+  assert.equal(r.probeCalls, 6); assert.equal(r.statuses.at(-1), "paused");
+  r.controller.destroy();
+});
+
+test("a stalled live seek cannot suppress recovery indefinitely", async () => {
+  const r = rig(); await settle(); r.frame(1); r.frame(2);
+  r.video.seeking = true;
+  for (let i = 0; i < 31; i++) {
+    r.video.dispatchEvent(new Event("seeking")); await r.advance(1000);
+  }
+  assert.equal(r.probeCalls, 2); assert.equal(r.active, 1);
+  r.video.seeking = false; r.video.dispatchEvent(new Event("seeked"));
+  r.frame(3); r.frame(4); assert.equal(r.statuses.at(-1), "playing");
+  r.controller.destroy();
+});
+
+test("a slow successful probe leaves a full startup interval for the new stream", async () => {
+  let finish;
+  const r = rig({ codes: [new Promise(resolve => { finish = resolve; })] });
+  await r.advance(7000); finish(200); await r.advance(2000);
+  assert.equal(r.active, 1); assert.equal(r.probeCalls, 1);
+  r.frame(1); r.frame(2); assert.equal(r.statuses.at(-1), "playing");
+  r.controller.destroy();
 });
 
 test("playback-quality fallback detects real frame progress", async () => {

@@ -14,6 +14,7 @@ from uuid import uuid4
 
 from pydantic import Field, ValidationInfo, field_validator, model_validator
 from habitat.common.models import Identifier, Model
+from habitat.saas.video import live_segment_files
 from habitat.saas.video_contract import MAX_SEGMENT_BYTES, SEGMENT_SECONDS, PLAYLIST_SEGMENTS, HLS_DELETE_THRESHOLD
 
 
@@ -21,6 +22,7 @@ CAMERA_LAN_NETWORKS = tuple(ipaddress.IPv4Network(value) for value in
                           ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8"))
 RTSP_H264_PORT = 8554
 RTSP_H264_PATH = "/stream"
+LIVE_STALL_SECONDS = 45
 RTSP_H264_METADATA_BSF = ("h264_metadata=video_full_range_flag=0:colour_primaries=6:"
                           "transfer_characteristics=6:matrix_coefficients=6")
 RTSP_H264_IDENTITY = {
@@ -202,6 +204,8 @@ class CameraWorker:
         self.next_capture = {}
         self.recorders = {}
         self.archive_enabled = {}
+        self.last_live = {}
+        self.reconnecting_live = set()
         self.stopping = {}
         # Runtime addresses never mutate the registered configuration. Keep a
         # stopping reader's address reserved until its process is actually gone.
@@ -265,6 +269,7 @@ class CameraWorker:
 
     def _stop(self, camera_id, *, wait=True):
         self._invalidate_source(camera_id)
+        self.last_live.pop(camera_id, None)
         active = self.recorders.pop(camera_id, None)
         self.archive_enabled.pop(camera_id, None)
         if active is None and wait:
@@ -321,6 +326,23 @@ class CameraWorker:
                 self.h264_checks[camera.id] = self._media_executor.submit(verify_h264_segment, segments[0], camera)
         return None
 
+    def _live_stalled(self, camera_id, started):
+        # Preview JPEGs may still update while no HLS segment is recent enough to serve.
+        now = time.monotonic()
+        try:
+            _, files = live_segment_files(self.directory / "live" / camera_id)
+            if any(path.is_file() for path, *_ in reversed(files)):
+                self.last_live[camera_id] = now
+                self.reconnecting_live.discard(camera_id)
+                return False
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        if camera_id in self.reconnecting_live or now - self.last_live.get(camera_id, started) < LIVE_STALL_SECONDS:
+            return False
+        # Only one reset per outage. Require fresh media before rearming.
+        self.reconnecting_live.add(camera_id)
+        return True
+
     def _video_cycle(self, camera, state):
         network = camera.is_network
         archive = self.directory / "recordings" / camera.id
@@ -346,7 +368,8 @@ class CameraWorker:
         if active:
             process, directory, started = active
             age = time.time() - preview.stat().st_mtime if preview.exists() else time.monotonic()-started
-            if process.poll() is not None or age > max(30, camera.interval_s*3):
+            if (process.poll() is not None or age > max(30, camera.interval_s*3)
+                    or (network and camera.live_stream and not record and self._live_stalled(camera.id, started))):
                 self._stop(camera.id, wait=not network)
                 self.next_capture[camera.id] = time.time() + 30
                 failure = "capture_failed_check_network_stream" if network else "capture_failed_check_uvc_formats"

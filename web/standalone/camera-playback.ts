@@ -16,7 +16,7 @@ export type CameraPlaybackOptions = {
 
 export const CAMERA_RECOVERY = {
   retryDelays: [1000, 2000, 4000, 8000], probeInterval: 30000,
-  probeTimeout: 8000, stalledAfter: 8000, stableAfter: 20000,
+  probeTimeout: 8000, stalledAfter: 8000, seekTimeout: 30000, stableAfter: 20000,
 } as const;
 
 export function createCameraPlayback(video: HTMLVideoElement, options: CameraPlaybackOptions) {
@@ -44,7 +44,7 @@ export function createCameraPlayback(video: HTMLVideoElement, options: CameraPla
     ++generation; abort?.abort(); abort = undefined; attempting = false; clear("probe");
   }
   function stopSource() {
-    changingSource = true;
+    clear("watchdog"); changingSource = true;
     transport?.destroy(); transport = undefined;
   }
   function eligible() { return !disposed && wantsPlay && !blocked && !denied && !hidden(); }
@@ -82,7 +82,7 @@ export function createCameraPlayback(video: HTMLVideoElement, options: CameraPla
   async function attempt() {
     if (!eligible() || attempting) return;
     clear("retry"); stopSource(); attempting = true; ++attempts;
-    lastProgress = now(); stableSince = undefined; lastFrames = -1;
+    stableSince = undefined; lastFrames = -1;
     show(attempts === 1 ? "connecting" : "retrying");
     const mine = ++generation, controller = new AbortController(); abort = controller;
     probeTimer = setTimer(() => controller.abort(), CAMERA_RECOVERY.probeTimeout);
@@ -102,7 +102,7 @@ export function createCameraPlayback(video: HTMLVideoElement, options: CameraPla
       });
       constructing = false;
       if (initialFault) failed(initialFault);
-      if (transport) armWatchdog();
+      if (transport) { lastProgress = now(); armWatchdog(); }
     } catch {
       // Abort on pause/unmount/visibility is intentional; timeouts retry below.
     } finally {
@@ -113,7 +113,7 @@ export function createCameraPlayback(video: HTMLVideoElement, options: CameraPla
     }
   }
   function progress(frames: number) {
-    if (!Number.isFinite(frames)) return;
+    if (!transport || !Number.isFinite(frames)) return;
     if (!eligible() || video.paused || video.seeking) { lastFrames = frames; stableSince = undefined; return; }
     if (frames > lastFrames) {
       if (lastFrames < 0) { lastFrames = frames; lastProgress = now(); return; }
@@ -140,8 +140,9 @@ export function createCameraPlayback(video: HTMLVideoElement, options: CameraPla
           : (video as HTMLVideoElement & { webkitDecodedFrameCount?: number }).webkitDecodedFrameCount;
         if (decoded !== undefined) progress(decoded);
       }
-      if (video.seeking) { stableSince = undefined; lastProgress = now(); }
-      else if (now() - lastProgress >= CAMERA_RECOVERY.stalledAfter) {
+      // Repeated HLS seeks can keep firing even when no new frame arrives.
+      const deadline = video.seeking ? CAMERA_RECOVERY.seekTimeout : CAMERA_RECOVERY.stalledAfter;
+      if (now() - lastProgress >= deadline) {
         stopSource(); queueRecovery(); return;
       }
       armWatchdog();
@@ -167,14 +168,17 @@ export function createCameraPlayback(video: HTMLVideoElement, options: CameraPla
   function onPause() {
     if (!changingSource && !video.ended && !video.error) pause();
   }
-  function onSeek() { stableSince = undefined; lastProgress = now(); }
+  function onSeek() { stableSince = undefined; }
   function onError() { failed({ fatal: true }); }
+  function wake() {
+    if (!transport && !attempting && eligible()) void attempt();
+  }
   function visibility() {
     stableSince = undefined; lastProgress = now();
     if (hidden()) { clear("retry"); clear("watchdog"); if (attempting) cancelAttempt(); }
     else if (eligible()) {
       if (transport) { if (video.paused) void playMedia(); armWatchdog(); }
-      else queueRecovery();
+      else wake();
     }
   }
   video.addEventListener("play", onPlay); video.addEventListener("pause", onPause);
@@ -183,7 +187,7 @@ export function createCameraPlayback(video: HTMLVideoElement, options: CameraPla
   if (video.requestVideoFrameCallback) frameCallback = video.requestVideoFrameCallback(observeFrame);
   if (wantsPlay) void attempt(); else show("paused");
   return {
-    play, visibility,
+    play, visibility, wake,
     retry() { if (wantsPlay && !blocked) { denied = false; cancelAttempt(); clear("retry"); void attempt(); } },
     destroy() {
       disposed = true; cancelAttempt(); clear("retry"); clear("watchdog"); stopSource();

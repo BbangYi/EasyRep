@@ -8,7 +8,7 @@ import type { AuthSession } from "../lib/habitat/session";
 import { dateTime, type Cage } from "./live-data";
 import { useLiveQuery } from "./use-live-query";
 import { EnclosurePhoto } from "./enclosure-photo";
-import { createCameraPlayback, type PlaybackStatus } from "./camera-playback";
+import { CAMERA_RECOVERY, createCameraPlayback, type PlaybackStatus } from "./camera-playback";
 
 export function EnclosureViewer({
   cage, session, label = "사진·카메라 보기",
@@ -112,7 +112,7 @@ function CameraPanel({ base, canControl, csrfToken }: { base: string; canControl
 
 const PLAYBACK_NOTICE: Record<PlaybackStatus, string> = {
   connecting: "영상을 연결하고 있습니다.", playing: "", retrying: "최신 영상에 다시 연결하고 있습니다.",
-  waiting: "영상 수신 대기 중입니다. 연결 상태를 주기적으로 확인합니다.",
+  waiting: "영상 수신을 기다리고 있습니다. 연결되면 자동으로 재생합니다.",
   paused: "일시 정지했습니다.", "play-required": "자동 재생이 차단되었습니다. 재생을 눌러주세요.",
   denied: "영상 조회 권한을 확인해주세요. 로그인 후 다시 연결할 수 있습니다.",
   unsupported: "이 브라우저는 실시간 영상을 재생할 수 없습니다.",
@@ -127,10 +127,19 @@ export function CameraVideo({ playlist, available, initiallyPaused, onPauseInten
   const [status, setStatus] = useState<PlaybackStatus>(initiallyPaused ? "paused" : "connecting");
   const [bootstrapRetry, setBootstrapRetry] = useState(0);
   useEffect(() => { intent.current = { initiallyPaused, onPauseIntent }; }, [initiallyPaused, onPauseIntent]);
+  useEffect(() => { if (available) controls.current?.wake(); }, [available]);
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     let disposed = false;
+    let bootstrapTimer: number | undefined;
+    const wake = () => {
+      if (controls.current) controls.current.wake();
+      else if (bootstrapTimer !== undefined && !document.hidden && navigator.onLine) {
+        window.clearTimeout(bootstrapTimer);
+        setBootstrapRetry((n) => n + 1);
+      }
+    };
     async function start() {
       try {
         const url = new URL(playlist, window.location.href);
@@ -174,13 +183,19 @@ export function CameraVideo({ playlist, available, initiallyPaused, onPauseInten
             } };
           },
         });
-      } catch { if (!disposed) setStatus("waiting"); }
+      } catch {
+        if (disposed) return;
+        setStatus("waiting");
+        bootstrapTimer = window.setTimeout(wake, CAMERA_RECOVERY.probeInterval);
+      }
     }
-    const visibility = () => controls.current?.visibility();
+    const visibility = () => { if (controls.current) controls.current.visibility(); else wake(); };
     document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("online", wake);
     void start();
     return () => {
       disposed = true; document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("online", wake); window.clearTimeout(bootstrapTimer);
       controls.current?.destroy(); controls.current = undefined;
     };
   }, [playlist, bootstrapRetry]);

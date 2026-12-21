@@ -283,7 +283,7 @@ try {
   passed("autoplay rejection requires explicit Play and resumes actual HLS");
 
   modes.A = "playlist503"; const permanentStart = Date.now(); before = await frames();
-  await evaluate("window.__fixture.reset('A')");
+  await evaluate("window.__fixture.available('A',false);window.__fixture.reset('A')");
   await delay(18000);
   let probes = requests.filter((item) => item.camera === "A" && item.kind === "playlist" && item.at >= permanentStart);
   assert.equal(probes.length, 5, "initial+1/2/4/8s attempts are bounded");
@@ -295,9 +295,11 @@ try {
   probes = requests.filter((item) => item.camera === "A" && item.kind === "playlist" && item.at >= permanentStart);
   assert.equal(probes.length, 6); assert.ok(probes[5].at - probes[4].at >= 29000);
   assert.ok((await frames()).B.frames > before.B.frames + 100);
-  modes.A = "ok"; await evaluate("document.querySelector('#camera-A button').click()");
-  await until(`window.__fixture.snapshot().A.frames>${before.A.frames + 12}`, 20);
-  await latest(); passed("permanent503 uses bounded fast attempts then30s probes");
+  await until("window.__fixture.snapshot().A.status.includes('자동으로 재생')");
+  const waiting = await frames();
+  modes.A = "ok"; await evaluate("window.__fixture.available('A',true)");
+  await until(`window.__fixture.snapshot().A.frames>${waiting.A.frames + 12} && !window.__fixture.snapshot().A.paused`, 12);
+  await latest(); passed("long 503 backs off, then fresh camera status resumes live video without a click");
 
   modes.A = "stall"; await evaluate("window.__fixture.reset('A')");
   for (let i = 0; i < 80 && !pendingResponses.size; i++) await delay(100);

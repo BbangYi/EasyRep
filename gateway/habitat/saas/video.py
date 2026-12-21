@@ -36,14 +36,14 @@ class VideoUploadConfig(Model):
         return self
 
 
-def read_live_segments(directory, site_id, gateway_id, camera, now=None):
-    """Read atomic FFmpeg output without opening the camera or retaining a backlog."""
+def live_segment_files(directory, now=None):
+    """Check playlist dates and durations without loading or encoding video."""
     now = time.time() if now is None else now
     directory = Path(directory)
     playlist = directory / "index.m3u8"
     session_file = directory / "session.json"
     if not playlist.exists() or now - playlist.stat().st_mtime > MAX_AGE_SECONDS:
-        return []
+        return None, []
     if playlist.stat().st_size > 16384 or session_file.stat().st_size > 4096:
         raise ValueError("invalid live manifest size")
     session = json.loads(session_file.read_text())
@@ -76,28 +76,33 @@ def read_live_segments(directory, site_id, gateway_id, camera, now=None):
             if 0 <= age <= MAX_AGE_SECONDS:
                 if not 0 < segment_duration <= MAX_SEGMENT_SECONDS:
                     continue
-                path = directory / line
-                # FFmpeg may retire an old segment while the manifest is being read.
-                try:
-                    with path.open("rb") as stream:
-                        data = stream.read(MAX_SEGMENT_BYTES + 1)
-                except FileNotFoundError:
-                    continue
-                try:
-                    validate_mpegts(data)
-                except ValueError:
-                    # One completed bad segment must not hide newer good media.
-                    # Manifest/session errors above still reject the whole read.
-                    continue
-                segments.append(VideoSegment(
-                    site_id=site_id, gateway_id=gateway_id, cage_id=camera.cage_id,
-                    camera_id=camera.id, session_id=session["session_id"],
-                    session_started_at=session["started_at"], sequence=int(match[1]),
-                    captured_at=segment_captured, duration_s=segment_duration,
-                    sha256=hashlib.sha256(data).hexdigest(), data_base64=base64.b64encode(data).decode(),
-                ))
+                segments.append((directory / line, int(match[1]), segment_captured, segment_duration))
+    return session, segments
+
+
+def read_live_segments(directory, site_id, gateway_id, camera, now=None):
+    """Read atomic FFmpeg output without opening the camera or retaining a backlog."""
+    session, files = live_segment_files(directory, now)
+    if not files:
+        return []
+    segments = []
+    for path, sequence, captured, duration in files:
+        try:
+            with path.open("rb") as stream:
+                data = stream.read(MAX_SEGMENT_BYTES + 1)
+            validate_mpegts(data)
+        except (FileNotFoundError, ValueError):
+            # FFmpeg can retire a segment mid-read. Isolate damaged segments too.
+            continue
+        segments.append(VideoSegment(
+            site_id=site_id, gateway_id=gateway_id, cage_id=camera.cage_id,
+            camera_id=camera.id, session_id=session["session_id"],
+            session_started_at=session["started_at"], sequence=sequence,
+            captured_at=captured, duration_s=duration,
+            sha256=hashlib.sha256(data).hexdigest(), data_base64=base64.b64encode(data).decode(),
+        ))
     # A restart must not mix files from different capture sessions.
-    if json.loads(session_file.read_text()) != session:
+    if json.loads((Path(directory) / "session.json").read_text()) != session:
         return []
     return segments
 

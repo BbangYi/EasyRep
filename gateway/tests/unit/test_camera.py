@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 import subprocess
 import os
 import time
@@ -205,6 +206,56 @@ class ReaderStub:
 
     def kill(self):
         self.returncode = -9
+
+
+@pytest.mark.parametrize("record", [False, True])
+def test_stalled_hls_with_fresh_preview_only_reconnects_affected_live_only_reader(tmp_path, monkeypatch, record):
+    from habitat.vision import cameras
+
+    configs = [CameraConfig(id=name, cage_id="CAGE-A", source_type="http_mjpeg", view=view,
+                            live_stream=True, record_video=record, min_free_mb=256)
+               for name, view in (("TOP", "top"), ("FRONT", "front"))]
+    discovery = DiscoveryStub()
+    urls = {"TOP": "http://192.168.1.10:5000/video_feed", "FRONT": "http://192.168.1.11:5000/video_feed"}
+    discovery.ready = urls.copy()
+    worker = CameraWorker(configs, tmp_path, discovery=discovery)
+    now = time.monotonic()
+    monkeypatch.setattr(cameras, "time", SimpleNamespace(time=time.time, monotonic=lambda: now))
+    monkeypatch.setattr(subprocess, "Popen", lambda *a, **kw: ReaderStub())
+    worker.cycle()
+    top, front = (worker.recorders[name][0] for name in urls)
+    assert worker.archive_enabled["FRONT"] == record
+    for name in urls:
+        (tmp_path / f"{name}.jpg").write_bytes(b"preview")
+        folder = tmp_path / "live" / name
+        (folder / "seg-0000000000000001.ts").write_bytes(b"\x47" + bytes(187))
+        date = datetime.now(timezone.utc)
+        if name == "FRONT":
+            date += timedelta(minutes=1)
+        (folder / "index.m3u8").write_text(f"#EXTINF:2,\n#EXT-X-PROGRAM-DATE-TIME:{date.isoformat()}\nseg-0000000000000001.ts\n")
+    now += 40
+    worker.cycle()
+    assert not front.signals and not top.signals
+    now += 10
+    worker.cycle()
+    assert not top.signals
+    if record:
+        assert not front.signals
+    else:
+        assert front.signals and "FRONT" in worker.stopping
+        assert worker.next_capture["FRONT"] > time.time()
+        front.returncode = 0
+        worker.cycle()
+        assert "FRONT" not in worker.recorders
+        worker.next_capture["FRONT"] = 0
+        discovery.ready = {"FRONT": urls["FRONT"]}
+        worker.cycle()
+        replacement = worker.recorders["FRONT"][0]
+        assert replacement is not front and worker.recorders["TOP"][0] is top
+        now += 60
+        worker.cycle()
+        assert not replacement.signals  # No repeated resets before any good media.
+    worker.close()
 
 
 @pytest.mark.parametrize("valid", [True, False])
